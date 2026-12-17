@@ -17,3 +17,6 @@ wheels/
 data/
 downloaded_files/
 .trash/
+credential.json
+*.xlsx
+logs.txt

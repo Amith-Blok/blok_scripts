@@ -6,7 +6,7 @@ from src.utils.json_util import load_json
 from src.models.db.lines import Lines
 from src.config.logger import logger
 
-
+#TODO: make test and blok function reusable
 def _get_test_collection():
     db = mongo_test_db()
     return db["lines_rate"]

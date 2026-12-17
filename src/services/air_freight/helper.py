@@ -17,7 +17,7 @@ from src.services.excel_exporter import (
     export_airfreight_export_af_to_india_sheet_to_excel,
 )
 from src.utils.convert import string_to_snake_case
-
+from time import sleep
 AIR_FREIGHT_TRANSIT_AVG_DAYS = {
     "EU": 3,  # Europe: usually 2–4 days
     "NA": 4,  # North America: 3–5 days
@@ -57,6 +57,7 @@ def combined_airfreight_import_df():
 
     for sheet_name, export_function in sheet_functions:
         try:
+            sleep(3)
             # Get the DataFrame from the export function
             sheet_df = export_function()
 

@@ -55,12 +55,7 @@ def clean_destination_charges(destination_charges_df, remove_empty_rows=True):
             pod_code_invalid = pd.isna(pod_code) or str(pod_code).strip() == ""
 
             # Remove row if any essential field is invalid
-            return (
-                d2_invalid
-                or d4_invalid
-                or pol_code_invalid
-                or pod_code_invalid
-            )
+            return d2_invalid or d4_invalid or pol_code_invalid or pod_code_invalid
 
         # Create mask for rows to keep
         mask = ~df.apply(should_remove_row, axis=1)
@@ -75,7 +70,7 @@ def format_destination_charges_to_list(df: pd.DataFrame) -> List[Dict]:
     """
     Formats the destination charges dataframe to a list of dictionaries.
     """
-    records=[]
+    records = []
     for _, row in df.iterrows():
         records.append(
             {

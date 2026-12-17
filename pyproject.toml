@@ -29,6 +29,6 @@ where = ["."]
 include = ["src*"]
 
 [project.scripts]
-main="src.main:main"
-cli="src.cli.port:app"
+# main="src.main:main"
+bk="src.cli.main:bk"
 

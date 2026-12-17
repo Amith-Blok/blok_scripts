@@ -1,5 +1,7 @@
 import pandas as pd
 
+from src.config.haulage import HAULAGE_DEFAULT_HEADER
+
 
 FILE_PATH = "Outbound Haulage_eff Sept 25_0.xlsx"
 
@@ -55,7 +57,7 @@ def format_haulage(path: str) -> pd.DataFrame:
     all_sheets_data = []
 
     for sheet_name in excel.sheet_names:
-        print(f"Processing sheet: {sheet_name}")
+        # print(f"Processing sheet: {sheet_name}")
 
         # Read raw sheet without header
         raw_df = pd.read_excel(excel, sheet_name=sheet_name, header=None)
@@ -97,21 +99,7 @@ def format_haulage(path: str) -> pd.DataFrame:
         df = df.rename(columns=HAULAGE_HEADER_MAPPER)
 
         # Keep only relevant columns (if they exist)
-        final_columns = [
-            "start_code",
-            "start_name",
-            "end_code",
-            "end_name",
-            "container_type",
-            "container_name",
-            "cargo_type",
-            "currency",
-            "rate",
-            "effective_date",
-            "min",
-            "max",
-            "transportation_mode",
-        ]
+        final_columns = HAULAGE_DEFAULT_HEADER
 
         df = df[[col for col in final_columns if col in df.columns]]
 

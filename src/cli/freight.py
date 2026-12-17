@@ -1,13 +1,12 @@
 import typer
-from rich import print
 from typing import List, Optional
 from src.pipeline.sea_freight_db_pipeline import sea_freight_db_pipeline
 
-app = typer.Typer()
+freight=typer.Typer()
 
 
-@app.command()
-def sea_freight(
+@freight.command()
+def update(
     run_list: Optional[List[str]] = typer.Argument(
         None,
         help="List of regions to process (e.g., EU NA OC ME FE CN AF SA IS CA). If not provided, runs all regions.",
@@ -27,9 +26,6 @@ def sea_freight(
     if dont_run_list:
         run_list = [region for region in run_list if region not in dont_run_list]
 
-    print(f"[bold green]Processing regions:[/bold green] {', '.join(run_list)}")
-    sea_freight_db_pipeline(run_list=run_list)
+    sea_freight_db_pipeline(run_list=run_list,is_debug=False)
+    
 
-
-if __name__ == "__main__":
-    app()

@@ -12,7 +12,7 @@ def format_sea_freight_df(df: pd.DataFrame) -> pd.DataFrame:
     df.columns = [
         string_to_snake_case(str(col.strip())) if col else "" for col in df.columns
     ]
-    print("df.columns:", df.columns.tolist())
+    # print("df.columns:", df.columns.tolist())
     # Drop the second row (subheading)
     df = df.iloc[1:].reset_index(drop=True)
     df = df.dropna(subset=["pod"])
@@ -109,7 +109,7 @@ def flexible_denormalize_with_melt(df):
 
     # Detect carriers
     carriers = detect_carriers(df)
-    print(f"Detected carriers: {carriers}")
+    # print(f"Detected carriers: {carriers}")
 
     if not all(carrier in ALL_LINES for carrier in carriers):
         raise ValueError(f"Carriers detected are not in the ALL_LINES list: {carriers}")
@@ -154,7 +154,7 @@ def flexible_denormalize_with_melt(df):
             # Create carrier-specific dataframe
             carrier_df = df[base_cols + carrier_cols].copy()
 
-            print("Saving carrier")
+            # print("Saving carrier")
             carrier_df.to_excel("carrier_df.xlsx", index=True)
 
             # Rename columns to standard format
@@ -172,7 +172,7 @@ def flexible_denormalize_with_melt(df):
             carrier_df = carrier_df.rename(columns=column_mapping)
             carrier_df["line_name"] = carrier.lower()
 
-            print("Saving carrier")
+            # print("Saving carrier")
             carrier_df.to_excel("after_carrier_df.xlsx", index=False)
 
             # Ensure all expected columns exist (fill missing with None)
@@ -203,11 +203,11 @@ def flexible_denormalize_with_melt(df):
             if "pol_code" in carrier_df.columns:
                 carrier_df["pol_name"] = carrier_df["pol_code"].apply(get_port_name)
             if "pod_code" in carrier_df.columns:
-                print("pod_code in carrier_df.columns")
+                # print("pod_code in carrier_df.columns")
                 carrier_df["pod_name"] = carrier_df["pod_code"].apply(get_port_name)
 
 
-            print("Saving Output.xlsx.....")
+            # print("Saving Output.xlsx.....")
             carrier_df.to_excel("output.xlsx", index=False)
 
             # Split port codes if they contain '/' separator

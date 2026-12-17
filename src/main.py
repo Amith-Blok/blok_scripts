@@ -1,3 +1,4 @@
+import logging
 from src.database.seaports import create_seaport_map
 from src.integrations.google.location_client import (
     get_location_by_address,
@@ -17,13 +18,14 @@ from src.pipeline.outbound_haulage_pipeline import outbound_haulage_pipeline
 
 
 def main():
-    config_logger()
-    outbound_haulage_pipeline()
-    # sea_freight_db_pipeline(clear_db=False, run_list=["ME"])
+    config_logger(level=logging.INFO)
+    # outbound_haulage_pipeline(mode="BLOK")
+    # "NA","OC","EU","FE"
+    sea_freight_db_pipeline(is_clear_db=False, run_list=["NA","SA","EU"])
     # get_exchange_rates()
-    # sea_rail_db_pipeline()
+    # sea_rail_db_pipeline(include_sheet_titles=["NEW"])
     # destination_charges_pipeline()
-    # airfreight_db_pipeline()
+    # airfreight_db_pipeline(is_import=True)
     # airport_db_pipeline(include_sheet_title=["IN"])
     # create_seaport_map()
     # logger.info("Starting main")

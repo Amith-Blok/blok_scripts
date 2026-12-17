@@ -1,16 +1,17 @@
-from typing import Dict, List
+from typing import Dict, List, Literal
 from src.models.db.distination_charges import DestinationCharges
-from src.utils.connection import mongo_test_db
+from src.utils.connection import mongo_blok_db, mongo_test_db
 from src.config.logger import logger
 import pymongo
 
 
-def _get_test_collection():
-    db = mongo_test_db()
+def _get_collection(mode: Literal["TEST", "BLOK"] = "TEST"):
+    db = mongo_test_db() if mode == "TEST" else mongo_blok_db()
     return db["destination_charges"]
 
+
 def get_test_destination_charges_by_port_code(end_code: str):
-    collection = _get_test_collection()
+    collection = _get_collection()
     result = collection.find_one({"port_code": end_code})
     if not result:
         return None
@@ -21,11 +22,14 @@ def get_test_destination_charges_by_port_code(end_code: str):
         print(f"Validation error for port {end_code}: {e}")
         return None
 
-def bulk_upsert_test_destination_charges(destination_charges: List[Dict]):
+
+def bulk_upsert_destination_charges(
+    destination_charges: List[Dict], mode: Literal["TEST", "BLOK"] = "TEST"
+):
     """
     Bulk upsert destination charges into the database.
     """
-    collection = _get_test_collection()
+    collection = _get_collection(mode=mode)
     records = []
     valid_count = 0
     invalid_count = 0
@@ -33,7 +37,7 @@ def bulk_upsert_test_destination_charges(destination_charges: List[Dict]):
     for destination_charge in destination_charges:
         try:
             # Validate the data using Pydantic model
-            validated_destination_charge = DestinationCharges(**destination_charge)     
+            validated_destination_charge = DestinationCharges(**destination_charge)
             # Convert back to dict for MongoDB
             validated_dict = validated_destination_charge.model_dump()
 
@@ -58,7 +62,7 @@ def bulk_upsert_test_destination_charges(destination_charges: List[Dict]):
                     for op in records
                 ]
             )
-            logger.info(f"Successfully upserted {valid_count} valid records")   
+            logger.info(f"Successfully upserted {valid_count} valid records")
         except Exception as e:
             logger.error(f"Database error during bulk upsert: {e}")
     else:
@@ -66,7 +70,9 @@ def bulk_upsert_test_destination_charges(destination_charges: List[Dict]):
 
     if invalid_count > 0:
         logger.info(f"Skipped {invalid_count} invalid records")
+
+
 def delete_test_destination_charges():
-    collection = _get_test_collection()
+    collection = _get_collection()
     collection.delete_many({})
-    logger.info("Finished deleting all destination charges from test db")   
+    logger.info("Finished deleting all destination charges from test db")

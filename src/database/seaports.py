@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Set
 
 import pymongo
 from src.models.db.port import Port
@@ -40,6 +40,13 @@ def get_blok_seaports_by_port_code(port_code: str):
     except Exception as e:
         print(f"Validation error for port {port_code}: {e}")
         return None
+
+
+def get_all_indian_seaport_code_as_set() -> Set[str]:
+    collection = _get_blok_collection()
+    result = collection.find({"port_country": "IN"}, {"_id": 0, "port_code": 1})
+    valid_codes = {port["port_code"].upper() for port in result}
+    return valid_codes
 
 
 def bulk_upsert_test_seaports(seaports: List[Dict]):

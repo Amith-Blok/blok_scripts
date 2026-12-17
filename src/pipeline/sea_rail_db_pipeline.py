@@ -6,13 +6,19 @@ from src.services.ports.sea_rail import add_location_format_df_to_list
 from src.database.rail import bulk_upsert_test_rail, delete_test_rail
 
 
-def sea_rail_db_pipeline(ignoreSheetTitle: List[str] = ["INFO"]):
+def sea_rail_db_pipeline(
+    include_sheet_titles: List[str], ignore_sheet_titles: List[str] = ["INFO"]
+):
     logger.info("Starting rail db pipeline")
     workbooks = export_all_sea_rail_sheets_to_excel()
     logger.info(f"Found {workbooks.id} workbooks")
 
-    logger.info(f"Getting df from workbook with ignoreSheetTitle: {ignoreSheetTitle}")
-    all_rail_df = get_df_from_workbook(workbooks, ignoreSheetTitle)
+    logger.info(f"Getting df from workbook with ignoreSheetTitle: {ignore_sheet_titles}")
+    all_rail_df = get_df_from_workbook(
+        workbooks,
+        ignore_sheet_title=ignore_sheet_titles,
+        include_sheet_title=include_sheet_titles,
+    )
     logger.info(f"Found {len(all_rail_df)} dataframes")
     logger.info(all_rail_df.head(3))
 
