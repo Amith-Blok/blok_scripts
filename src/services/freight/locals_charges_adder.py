@@ -1,6 +1,7 @@
 import pandas as pd
 from collections import defaultdict
 from typing import DefaultDict, List, Dict
+from src.database.terminal_handling import get_test_terminal_handling_charges_by_port_code
 from src.models.db.lines import Lines
 from src.models.external.line import DenormalizeLine
 from src.models.db.lines_old import OldSection, OldSectionData
@@ -27,6 +28,40 @@ def get_india_export_local_charges(terminal_charges: dict) -> OldSection:
             container1=terminal_charges["d2"],
             container2=terminal_charges["d4"],
             container3=terminal_charges["d5"],
+        )
+    )
+    for value in INDIA_EXPORT_LOCAL_CHARGES:
+        local_charges_list.data.append(
+            OldSectionData(
+                name=value["label"],
+                code=value["code"],
+                currency=value["currency"],
+                isConsideredForTotal=True,
+                additionalNotes="",
+                container1=value["container1"],
+                container2=value["container2"],
+                container3=value["container3"],
+            )
+        )
+    return local_charges_list
+
+def get_india_export_local_charges_v1(terminal_handling_port_code: str) -> OldSection:
+    local_charges_list: OldSection = OldSection(
+        name="EXPORT_SURCHARGES",
+        label="Export Surcharge",
+        data=[],
+    )
+    terminal_charges=get_test_terminal_handling_charges_by_port_code(port_code=terminal_handling_port_code)
+    local_charges_list.data.append(
+        OldSectionData(
+            name="Terminal Handling Charges Org",
+            code="THO",
+            currency="INR",
+            isConsideredForTotal=True,
+            additionalNotes="",
+            container1=terminal_charges.d2,
+            container2=terminal_charges.d4,
+            container3=terminal_charges.d5,
         )
     )
     for value in INDIA_EXPORT_LOCAL_CHARGES:
@@ -73,14 +108,7 @@ def ind_export_locals_charges_adder_by_df(denormalized_df: pd.DataFrame) -> List
     """
     Adds export locals charges to the lines.
     """
-    india_terminal_charges_list = csv_to_list(
-        path="./data/ind-terminal-handling-charges.csv"
-    )
-    india_terminal_charges_lookup: DefaultDict[str, Dict] = defaultdict(dict)
-    for charge in india_terminal_charges_list:
-        india_terminal_charges_lookup[charge["port_code"].strip().upper()] = charge
-    # print(india_terminal_charges_lookup)
-
+  
     denormalized_blok = denormalized_df.to_dict(orient="records")
     logger.debug(f"denormalize blok: {denormalized_blok[0]}")
     logger.debug(f"denormalize blok: {len(denormalized_blok)}")
@@ -99,13 +127,8 @@ def ind_export_locals_charges_adder_by_df(denormalized_df: pd.DataFrame) -> List
     for key, bloks in normalized_blok_lookup.items():
         logger.debug(f"key: {key}")
         # get local charges for this route
-        terminal_charges = india_terminal_charges_lookup.get(
-            bloks[0].pol_code.strip().upper()
-        )
-        if not terminal_charges:
-            logger.debug(f"Terminal charges not found for {bloks[0].pol_code}")
-            continue
-        local_charges = get_india_export_local_charges(terminal_charges)
+
+        local_charges = get_india_export_local_charges_v1(terminal_handling_port_code=bloks[0].pol_code.strip().upper())
         # Prepare the output dictionary for this route
         lines_dict = {
             "start_code": bloks[0].pol_code,

@@ -22,9 +22,7 @@ def main():
     config_logger(level=logging.INFO)
     # outbound_haulage_pipeline(mode="BLOK")
     # "NA","OC","EU","FE"
-    # sea_freight_db_pipeline(is_clear_db=False, run_list=["AF"])
-    th=get_test_terminal_handling_charges_by_port_code(port_code="INNSA")
-    print(th)
+    sea_freight_db_pipeline(is_clear_db=False, run_list=["SA"])
     # get_exchange_rates()
     # sea_rail_db_pipeline(include_sheet_titles=["NEW"])
     # destination_charges_pipeline()
