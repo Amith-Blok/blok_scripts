@@ -1,7 +1,7 @@
 import gspread
+from config.settings import DEFAULT_GOOGLE_SHEET_CREDENTIAL_PATH
 from oauth2client.service_account import ServiceAccountCredentials
 DEFAULT_GOOGLE_SHEET_SCOPE = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
-DEFAULT_GOOGLE_SHEET_CREDENTIAL_PATH = "src/config/google_sheet_credential.json"
 
 def get_google_sheet_client(credential_path: str = DEFAULT_GOOGLE_SHEET_CREDENTIAL_PATH, scope: list[str] = DEFAULT_GOOGLE_SHEET_SCOPE):
     creds = ServiceAccountCredentials.from_json_keyfile_name(credential_path, scope)

@@ -1,5 +1,6 @@
 import logging
 from src.database.seaports import create_seaport_map
+from src.database.terminal_handling import get_test_terminal_handling_charges_by_port_code
 from src.integrations.google.location_client import (
     get_location_by_address,
     get_location_by_place_id,
@@ -21,7 +22,9 @@ def main():
     config_logger(level=logging.INFO)
     # outbound_haulage_pipeline(mode="BLOK")
     # "NA","OC","EU","FE"
-    sea_freight_db_pipeline(is_clear_db=False, run_list=["NA","SA","EU"])
+    # sea_freight_db_pipeline(is_clear_db=False, run_list=["AF"])
+    th=get_test_terminal_handling_charges_by_port_code(port_code="INNSA")
+    print(th)
     # get_exchange_rates()
     # sea_rail_db_pipeline(include_sheet_titles=["NEW"])
     # destination_charges_pipeline()

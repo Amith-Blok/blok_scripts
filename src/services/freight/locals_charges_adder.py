@@ -24,9 +24,9 @@ def get_india_export_local_charges(terminal_charges: dict) -> OldSection:
             currency="INR",
             isConsideredForTotal=True,
             additionalNotes="",
-            container1=terminal_charges["20STD"],
-            container2=terminal_charges["40STD"],
-            container3=terminal_charges["45HC"],
+            container1=terminal_charges["d2"],
+            container2=terminal_charges["d4"],
+            container3=terminal_charges["d5"],
         )
     )
     for value in INDIA_EXPORT_LOCAL_CHARGES:
@@ -78,7 +78,7 @@ def ind_export_locals_charges_adder_by_df(denormalized_df: pd.DataFrame) -> List
     )
     india_terminal_charges_lookup: DefaultDict[str, Dict] = defaultdict(dict)
     for charge in india_terminal_charges_list:
-        india_terminal_charges_lookup[charge["port_name"].strip().upper()] = charge
+        india_terminal_charges_lookup[charge["port_code"].strip().upper()] = charge
     # print(india_terminal_charges_lookup)
 
     denormalized_blok = denormalized_df.to_dict(orient="records")
