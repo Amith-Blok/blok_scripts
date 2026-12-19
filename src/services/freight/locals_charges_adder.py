@@ -1,7 +1,9 @@
 import pandas as pd
 from collections import defaultdict
 from typing import DefaultDict, List, Dict
+from src.database.terminal_handling_charges import get_test_terminal_handling_charges_by_port_country
 from src.models.db.lines import Lines
+from src.models.db.terminal_handling_charges import TerminalHandlingCharge
 from src.models.external.line import DenormalizeLine
 from src.models.db.lines_old import OldSection, OldSectionData
 from src.services.freight.hapag_utils import generate_old_sea_section
@@ -11,7 +13,7 @@ from src.database.distination_charges import get_test_destination_charges_by_por
 from src.config.logger import logger
 
 
-def get_india_export_local_charges(terminal_charges: dict) -> OldSection:
+def get_india_export_local_charges(terminal_charges:TerminalHandlingCharge) -> OldSection:
     local_charges_list: OldSection = OldSection(
         name="EXPORT_SURCHARGES",
         label="Export Surcharge",
@@ -24,9 +26,9 @@ def get_india_export_local_charges(terminal_charges: dict) -> OldSection:
             currency="INR",
             isConsideredForTotal=True,
             additionalNotes="",
-            container1=terminal_charges["d2"],
-            container2=terminal_charges["d4"],
-            container3=terminal_charges["d5"],
+            container1=terminal_charges.d2,
+            container2=terminal_charges.d4,
+            container3=terminal_charges.d5,
         )
     )
     for value in INDIA_EXPORT_LOCAL_CHARGES:
@@ -73,12 +75,10 @@ def ind_export_locals_charges_adder_by_df(denormalized_df: pd.DataFrame) -> List
     """
     Adds export locals charges to the lines.
     """
-    india_terminal_charges_list = csv_to_list(
-        path="./data/ind-terminal-handling-charges.csv"
-    )
+    india_terminal_charges_list = get_test_terminal_handling_charges_by_port_country(port_country="IN")
     india_terminal_charges_lookup: DefaultDict[str, Dict] = defaultdict(dict)
     for charge in india_terminal_charges_list:
-        india_terminal_charges_lookup[charge["port_code"].strip().upper()] = charge
+        india_terminal_charges_lookup[charge.port_code.strip().upper()] = charge
     # print(india_terminal_charges_lookup)
 
     denormalized_blok = denormalized_df.to_dict(orient="records")

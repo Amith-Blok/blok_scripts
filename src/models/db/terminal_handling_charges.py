@@ -1,9 +1,10 @@
 from pydantic import BaseModel
 
 
-class TerminalHandling(BaseModel):
+class TerminalHandlingCharge(BaseModel):
     port_code: str
     port_name:str
+    port_country:str
     currency:str
     d2:float
     d4:float
